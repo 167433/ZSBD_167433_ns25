@@ -1,0 +1,619 @@
+cells:
+  - kind: 2
+    value: "-- KOPIA KOLUMN\r
+
+      CREATE TABLE countries AS SELECT * FROM hr.employees;\r
+
+      CREATE TABLE departments AS SELECT * FROM hr.departments;\r
+
+      CREATE TABLE jobs AS SELECT * FROM hr.jobs;\r
+
+      CREATE TABLE locations AS SELECT * FROM hr.locations;\r
+
+      CREATE TABLE countries AS SELECT * FROM hr.countries;\r
+
+      CREATE TABLE regions AS SELECT * FROM hr.regions;\r
+
+      CREATE TABLE job_history AS SELECT * FROM hr.job_history;\r\n"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- USTAWIENIE PK I FK countries\r
+
+      ALTER TABLE countries ADD CONSTRAINT country_id PRIMARY KEY (country_id)
+      ADD CONSTRAINT region_id FOREIGN KEY (region_id) REFERENCES
+      regions(region_id);"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- USTAWIENIE PK I FK departaments\r
+
+      ALTER TABLE departaments \r
+
+      ADD CONSTRAINT DEPARTMENT_ID PRIMARY KEY (DEPARTMENT_ID) \r
+
+      ADD CONSTRAINT MANAGER_ID FOREIGN KEY (MANAGER_ID) REFERENCES
+      employees(EMPLOYEE_ID)\r
+
+      ADD CONSTRAINT location_id FOREIGN KEY (location_id) REFERENCES
+      locations(location_id);\r\n"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- USTAWIENIE PK I FK departaments\r
+
+      ALTER TABLE employees \r
+
+      ADD CONSTRAINT EMPLOYEE_ID PRIMARY KEY (EMPLOYEE_ID) \r
+
+      ADD CONSTRAINT job_id_fk FOREIGN KEY (job_id) REFERENCES jobs(job_id)\r
+
+      ADD CONSTRAINT menager_id_fk FOREIGN KEY (MANAGER_ID) REFERENCES
+      employees(EMPLOYEE_ID)\r
+
+      ADD CONSTRAINT DEPARTMENT_ID_fk FOREIGN KEY (DEPARTMENT_ID) REFERENCES
+      departaments(DEPARTMENT_ID);"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- USTAWIENIE PK I FK jobs\r
+
+      ALTER TABLE jobs \r
+
+      ADD CONSTRAINT job_id PRIMARY KEY (job_id)"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- USTAWIENIE PK I FK job_HISTORY\r
+
+      ALTER TABLE JOB_HITOSRY\r
+
+      ADD CONSTRAINT JH_DEPARTMENT_ID_fk FOREIGN KEY (DEPARTMENT_ID) REFERENCES
+      departaments(DEPARTMENT_ID)\r
+
+      ADD CONSTRAINT JH_job_id_fk FOREIGN KEY (job_id) REFERENCES jobs(job_id)\r
+
+      ADD CONSTRAINT JH_EMPLOYEE_ID_fk FOREIGN KEY (EMPLOYEE_ID) REFERENCES
+      employees(EMPLOYEE_ID);"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- USTAWIENIE PK I FK locations\r
+
+      ALTER TABLE locations\r
+
+      ADD CONSTRAINT locations_id_PK PRIMARY KEY (job_id)\r
+
+      ADD CONSTRAINT loc_country_Id_FK FOREIGN KEY (COUNTRY_ID) REFERENCES
+      COUNTRIES(COUNTRY_ID)"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- USTAWIENIE PK I FK products\r
+
+      ALTER TABLE products \r
+
+      ADD CONSTRAINT products_Id_PK PRIMARY KEY (PRODUCT_ID)"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- USTAWIENIE PK I FK regions\r
+
+      ALTER TABLE regions \r
+
+      ADD CONSTRAINT regions_Id_PK PRIMARY KEY (REGION_ID)"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- USTAWIENIE PK I FK departaments\r
+
+      ALTER TABLE sales \r
+
+      ADD CONSTRAINT EMPLOYEE_ID PRIMARY KEY (EMPLOYEE_ID) \r
+
+      ADD CONSTRAINT sales_employee_Id_FK FOREIGN KEY (EMPLOYEE_ID) REFERENCES
+      employees(EMPLOYEE_ID)\r
+
+      ADD CONSTRAINT sales_product_Id_FK FOREIGN KEY (PRODUCT_ID) REFERENCES
+      products(PRODUCT_ID);"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Z tabeli employees wypisz w jednej kolumnie nazwisko i zarobki –
+      nazwij kolumnę wynagrodzenie,\r
+
+      -- dla osób z departamentów 20 i 50 z zarobkami pomiędzy 2000 a 7000, \r
+
+      -- uporządkuj kolumny według nazwiska\r
+
+      \r
+
+      CREATE OR REPLACE VIEW wynagrodzenie AS\r
+
+      SELECT last_name, salary FROM EMPLOYEES  \r
+
+      \    WHERE  \r
+
+      \        DEPARTMENT_ID IN (20,50)\r
+
+      \    AND\r
+
+      \        SALARY BETWEEN 2000 AND 7000 \r
+
+      \    ORDER By last_name;\r
+
+      \r
+
+      SELECT * FROM WYNAGRODZENIE;"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Z tabeli employees wyciągnąć informację data zatrudnienia, nazwisko
+      oraz kolumnę podaną przez użytkownika dla osób mających menadżera
+      zatrudnionych w roku 2005. \r
+
+      -- Uporządkować według kolumny podanej przez użytkownika\r
+
+      \r
+
+      -- userCol jest miesjcem które ustawi nazwę podanej kolumny na używaną w
+      innych miejsach\r
+
+      \r
+
+      SELECT \r
+
+      \    hire_date, \r
+
+      \    last_name, \r
+
+      \    first_name AS userCol\r
+
+      FROM  employees\r
+
+      WHERE\r
+
+      \    manager_id IN (SELECT EMPLOYEE_ID FROM employees WHERE Extract(YEAR
+      FROM hire_date) = 2005) -- EXTRACT wyciąga z DATE daną wartość czasową,
+      można rzutować string:DATE\r
+
+      order BY \r
+
+      \        userCol\r
+
+      \r\n"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Wypisać imiona i nazwiska razem, \r
+
+      -- zarobki oraz numer telefonu porządkując dane według pierwszej kolumny
+      malejąco a następnie drugiej rosnąco (użyć numerów do porządkowania) \r
+
+      -- dla osób z trzecią literą nazwiska ‘e’ oraz częścią imienia podaną
+      przez użytkownika\r
+
+      \r
+
+      SELECT \r
+
+      \        CONCAT(first_name,CONCAT(' ', last_name)) AS fullname, -- Concat
+      w ORCL ma 2 argumenty \r
+
+      \        salary,\r
+
+      \        phone_number\r
+
+      \ FROM employees\r
+
+      WHERE SUBSTR(last_name,3,1) = 'e' AND LOWER(first_name) LIKE
+      LOWER('%W%')\r
+
+      ORDER BY\r
+
+      \        1 DESC, -- Pierwsza kolumna\r
+
+      \        2 ASC -- Druga kolumna\r\n"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Wypisać imię i nazwisko, liczbę miesięcy przepracowanych – funkcje
+      months_between oraz round oraz kolumnę wysokość_dodatku jako (użyć CASE
+      lub DECODE): \r
+
+      \                --● 10% wynagrodzenia dla liczby miesięcy do 150 \r
+
+      \                --● 20% wynagrodzenia dla liczby miesięcy od 150 do 200
+      \r
+
+      \                --● 30% wynagrodzenia dla liczby miesięcy od 200 \r
+
+      \                --● uporządkować według liczby miesięcy \r
+
+      \r
+
+      SELECT \r
+
+      \        first_name,\r
+
+      \        last_name,\r
+
+      \        ROUND(MONTHS_BETWEEN(SYSDATE, hire_date)) AS miesiace,\r
+
+      \        CASE -- DECODE SIĘ NIE NADAJE DO ZAKRESÓW, NADAJE SIĘ DO
+      PORÓWNYWANIA I ZWRACANIA WARTOŚCI\r
+
+      \            WHEN MONTHS_BETWEEN(SYSDATE, hire_date) <= 150 THEN salary *
+      0.1 \r
+
+      \            WHEN MONTHS_BETWEEN(SYSDATE, hire_date) <= 200 THEN salary *
+      0.2  \r
+
+      \            ELSE salary * 0.3\r
+
+      \        END AS wysokość_dodatku\r
+
+      \    FROM EMPLOYEES\r
+
+      \    ORDER BY miesiace DESC"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Dla każdego działów w których minimalna płaca jest wyższa niż 5000
+      wypisz sumę oraz średnią zarobków zaokrągloną do całości nazwij
+      odpowiednio kolumny\r
+
+      \r
+
+      -- WAŻNE elementy z SELECT muszą pozwolić na grupowanie. NP. Nie wypiszesz
+      salary\r
+
+      SELECT \r
+
+      \        DEPARTMENT_ID, \r
+
+      \        SUM(SALARY) AS Suma_zarobkow, \r
+
+      \        ROUND(AVG(SALARY)) AS srednia_zarobokow\r
+
+      FROM EMPLOYEES\r
+
+      GROUP BY DEPARTMENT_ID\r
+
+      HAVING MIN(SALARY) > 5000\r\n"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Wypisać nazwisko, numer departamentu, nazwę departamentu, id pracy,
+      dla osób z pracujących Toronto\r
+
+      \r
+
+      SELECT \r
+
+      \    e.last_name, \r
+
+      \    e.DEPARTMENT_ID, \r
+
+      \    e.job_id \r
+
+      FROM EMPLOYEES e\r
+
+      JOIN DEPARTAMENTS dep ON e.DEPARTMENT_ID = dep.DEPARTMENT_ID\r
+
+      JOIN LOCATIONS loc ON loc.LOCATION_ID = dep.LOCATION_ID \r
+
+      \    WHERE CITY LIKE 'Toronto';\r
+
+      \r
+
+      \r
+
+      \r
+
+      \  "
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Dla pracowników o imieniu „Jennifer” wypisz imię i nazwisko tego
+      pracownika oraz osoby które z nim współpracują\r
+
+      SELECT \r
+
+      \    e.first_name || ' ' || e.last_name AS Jennifer,\r
+
+      \    c.first_name || ' ' || c.last_name AS coworker\r
+
+      FROM EMPLOYEES e\r
+
+      JOIN EMPLOYEES c \r
+
+      ON e.DEPARTMENT_ID = c.DEPARTMENT_ID\r
+
+      AND e.EMPLOYEE_ID <> c.EMPLOYEE_ID\r
+
+      WHERE e.FIRST_NAME = 'Jennifer'"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Wypisać wszystkie departamenty w których nie ma pracowników \r
+
+      \r
+
+      -- wypisz depratment_id z departments połączone lewa strona (tylko rekordy
+      z departments) po department_ID, wybierz tylko te department_ID które nie
+      znalazły przypisania w tabeli emp\r
+
+      \r
+
+      SELECT dep.department_id\r
+
+      FROM DEPARTAMENTS dep\r
+
+      LEFT JOIN EMPLOYEES emp ON dep.department_id = emp.department_id\r
+
+      WHERE emp.DEPARTMENT_ID is NULL\r\n"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Wypisz imię i nazwisko, id pracy, nazwę departamentu, zarobki, oraz
+      odpowiedni grade dla każdego pracownika\r
+
+      \r
+
+      -- LEFT JOIN na grades żeby wybrać tylko wartości pasujące BETWEEN dobrze
+      zaczynać od mniejszego do większego\r
+
+      SELECT \r
+
+      \        emp.first_name, \r
+
+      \        emp.last_name,\r
+
+      \        emp.job_id,\r
+
+      \        emp.salary,\r
+
+      \        dep.DEPARTMENT_NAME,\r
+
+      \        gr.grade \r
+
+      FROM EMPLOYEES emp\r
+
+      JOIN DEPARTAMENTS dep ON dep.department_id = emp.department_id\r
+
+      LEFT JOIN JOB_GRADES gr ON emp.salary BETWEEN  gr.min_salary AND
+      gr.max_salary"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Wypisz imię nazwisko oraz zarobki dla osób które zarabiają więcej niż
+      średnia wszystkich, uporządkuj malejąco według zarobków\r
+
+      -- Pamiętaj, że chcąć porównać coś do grupowych wartości musisz je
+      wyciągnąć czyli użyć (SELECT...)\r
+
+      SELECT \r
+
+      \    emp.first_name || ' ' || emp.last_name AS Imie_i_nazwisko,\r
+
+      \    emp.salary\r
+
+      FROM EMPLOYEES emp\r
+
+      WHERE emp.salary > (SELECT AVG(salary) FROM EMPLOYEES)"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Wypisz id imię i nazwisko osób, które pracują w departamencie z
+      osobami mającymi w nazwisku „u”\r
+
+      \r
+
+      SELECT DISTINCT\r
+
+      \    emp.first_name || ' ' || emp.last_name ||' ' || emp.employee_id AS
+      Empl,\r
+
+      \    cow.first_name || ' ' || cow.last_name ||' ' || cow.employee_id AS
+      COW\r
+
+      FROM EMPLOYEES emp\r
+
+      INNER JOIN EMPLOYEES cow ON emp.DEPARTMENT_ID = cow.DEPARTMENT_ID\r
+
+      WHERE cow.LAST_NAME LIKE '%u%'"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Znajdź pracowników, którzy pracują dłużej niż średnia długość
+      zatrudnienia w firmie\r
+
+      -- PAMIĘTAJ ŻEBY SPRAWDZIĆ CZY NIE ISTNIEJE JUŻ JAKAŚ FUNKCJA NP.
+      MONTHS_BETWEEN\r
+
+      SELECT \r
+
+      \    emp.first_name || ' ' || emp.last_name AS pracownik,\r
+
+      \    ROUND(MONTHS_BETWEEN(SYSDATE,emp.hire_date)) AS Miesiace_Pracy\r
+
+      FROM EMPLOYEES emp\r
+
+      WHERE  ROUND(MONTHS_BETWEEN(SYSDATE,emp.hire_date)) >(SELECT \r
+
+      \                                                            AVG(MONTHS_B\
+      ETWEEN(SYSDATE,hire_date)) \r
+
+      \                                                        FROM EMPLOYEES)\r
+
+      \                                                        "
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Wypisz nazwę departamentu, liczbę pracowników oraz średnie
+      wynagrodzenie w każdym departamencie. Sortuj według liczby pracowników
+      malejąco. \r
+
+      \r
+
+      -- Jeżeli używasz grupujących w SELECT musisz grupować potem po tych gdzie
+      nie ma grupowania w tym przypadku department_name\r
+
+      \r
+
+      SELECT \r
+
+      \    d.department_name,\r
+
+      \    COUNT(e.employee_id) AS liczba_pracownikow,\r
+
+      \    ROUND(AVG(e.salary)) AS srednia_zarobkow\r
+
+      FROM DEPARTAMENTS d\r
+
+      LEFT JOIN EMPLOYEES e \r
+
+      \    ON d.department_id = e.department_id\r
+
+      GROUP BY d.department_name\r
+
+      ORDER BY COUNT(e.employee_id);  \r
+
+      \r\n"
+    languageId: oracle-sql
+  - kind: 2
+    value: "--  Wypisz imiona i nazwiska pracowników, którzy zarabiają mniej niż
+      jakikolwiek pracownik w departamencie „IT”. \r
+
+      \r
+
+      \r
+
+      SELECT\r
+
+      \    emp.first_name,\r
+
+      \    emp.last_name,\r
+
+      \    emp.salary,\r
+
+      \    (SELECT MIN(salary) \r
+
+      \    FROM EMPLOYEES e \r
+
+      \    INNER JOIN DEPARTAMENTS d ON d.DEPARTMENT_ID = e.DEPARTMENT_ID \r
+
+      \    WHERE d.DEPARTMENT_NAME = 'IT') AS min_it_salary\r
+
+      FROM EMPLOYEES emp\r
+
+      WHERE emp.salary < ( SELECT MIN(salary) \r
+
+      \                        FROM EMPLOYEES e \r
+
+      \                        INNER JOIN DEPARTAMENTS d ON d.DEPARTMENT_ID =
+      e.DEPARTMENT_ID \r
+
+      \                        WHERE d.DEPARTMENT_NAME = 'IT')\r
+
+      \r\n"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Wypisz pięć najlepiej opłacanych stanowisk pracy wraz ze średnimi
+      zarobkami. \r
+
+      \r
+
+      -- ZRÓB INNER JOIN ŻEBY MIEĆ WSZYSTKIE POTRZEBNE KOLUMNY\r
+
+      -- ZRÓB ROUND dla średniej pensji danego stanowiska\r
+
+      -- DZIAŁA TO NA ZASADZIE GRUPOWANIA (USUWA DUPLIKATY)\r
+
+      -- ORDER BY USTAWIA NAJLEPSZE ZAROBKI NA GÓRZE\r
+
+      -- FETCH FIRST 5 WYPISUJE PIERWSZE 5\r
+
+      \r
+
+      SELECT \r
+
+      \    j.job_title,\r
+
+      \    ROUND(AVG(e.salary), 2) AS avg_salary\r
+
+      FROM employees e\r
+
+      INNER JOIN jobs j ON e.job_id = j.job_id \r
+
+      GROUP BY j.job_title\r
+
+      ORDER BY avg_salary DESC\r
+
+      FETCH FIRST 5 ROWS ONLY;"
+    languageId: oracle-sql
+  - kind: 2
+    value: "--  Dla każdego regionu, wypisz nazwę regionu, liczbę krajów oraz liczbę
+      pracowników, którzy tam pracują.\r
+
+      \r
+
+      \r
+
+      SELECT\r
+
+      \    reg.region_name AS nazwa_regionu,\r
+
+      \    COUNT(DISTINCT country.country_id) AS liczba_panstw,\r
+
+      \    COUNT(emp.employee_id) AS liczba_pracownikow\r
+
+      FROM REGIONS reg\r
+
+      INNER JOIN COUNTRIES country ON reg.region_id = country.region_id  \r
+
+      INNER JOIN LOCATIONS loc ON country.country_id = loc.country_id\r
+
+      INNER JOIN DEPARTAMENTS dep ON loc.location_id = dep.location_id\r
+
+      INNER JOIN EMPLOYEES emp ON dep.department_id = emp.department_id\r
+
+      GROUP BY reg.region_name;\r
+
+      \r\n"
+    languageId: oracle-sql
+  - kind: 2
+    value: "-- Podaj imiona i nazwiska pracowników, którzy zarabiają więcej niż ich
+      menedżerowie. \r
+
+      \r
+
+      SELECT \r
+
+      \    emp.first_name || ' ' || emp.last_name AS pracownik,\r
+
+      \    menago.first_name || ' ' || menago.last_name AS menago\r
+
+      FROM EMPLOYEES emp \r
+
+      INNER JOIN EMPLOYEES menago ON emp.MANAGER_ID = menago.employee_id\r
+
+      WHERE emp.salary > menago.salary"
+    languageId: oracle-sql
+  - kind: 2
+    value: "    -- Policz, ilu pracowników zaczęło pracę w każdym miesiącu (bez
+      względu na rok).\r
+
+      \    \r
+
+      \    SELECT \r
+
+      \        EXTRACT(MONTH FROM emp.HIRE_DATE) AS Miesiac,\r
+
+      \        COUNT(emp.EMPLOYEE_ID) AS zatrudnieni\r
+
+      \    FROM EMPLOYEES emp\r
+
+      \    GROUP BY EXTRACT(MONTH FROM emp.HIRE_DATE)"
+    languageId: oracle-sql
+  - kind: 2
+    value: "--  Znajdź trzy departamenty z najwyższą średnią pensją i wypisz ich
+      nazwę oraz średnie wynagrodzenie.\r
+
+      \r
+
+      SELECT\r
+
+      \    dep.department_name AS Departament,\r
+
+      \    ROUND(AVG(emp.salary)) AS srednia_zarobkow\r
+
+      FROM DEPARTAMENTS dep\r
+
+      JOIN EMPLOYEES emp ON dep.DEPARTMENT_ID = emp.DEPARTMENT_ID\r
+
+      GROUP BY dep.department_name\r
+
+      ORDER BY ROUND(AVG(emp.salary),2) DESC\r
+
+      FETCH FIRST 3 ROWS ONLY"
+    languageId: oracle-sql
